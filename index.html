@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graduation Robot Project</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #1e293b;
+}
+
+header {
+    background: #142d4e;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: white;
+    padding: 15px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #142d4e;
+    padding: 10px 15px;
+    background: #e2e8f0;
+    border-radius: 8px;
+}
+
+main {
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+section {
+    background: white;
+    padding: 22px;
+    margin-bottom: 22px;
+    border-radius: 12px;
+}
+
+h2 { color: #142d4e; }
+
+.item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f1f5f9;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    gap: 10px;
+}
+
+label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+textarea { min-height: 120px; }
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.delete { background: #dc2626; }
+
+.completed {
+    text-decoration: line-through;
+    color: #94a3b8;
+}
+
+.chat-message {
+    background: #eaf2ff;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+}
+
+footer {
+    text-align: center;
+    background: #142d4e;
+    color: white;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Graduation Robot Project</h1>
+    <p>Team Management System</p>
+</header>
+
+<nav>
+    <a href="#components">Components</a>
+    <a href="#tasks">Team Tasks</a>
+    <a href="#adhkar">الأذكار</a>
+    <a href="#teamchat">Team Chat</a>
+    <a href="#notes">ChatGPT Notes</a>
+</nav>
+
+<main>
+
+<section id="components">
+    <h2>Robot Components</h2>
+    <p>ضع علامة صح عند توفير أي مكون.</p>
+
+    <div id="componentsList"></div>
+
+    <input id="componentInput" placeholder="اسم المكون">
+    <button onclick="addComponent()">إضافة مكون</button>
+</section>
+
+<section id="tasks">
+    <h2>Team To-Do List</h2>
+
+    <div id="tasksList"></div>
+
+    <input id="taskInput" placeholder="المهمة الجديدة">
+    <button onclick="addTask()">إضافة مهمة</button>
+
+    <p id="progressText">0% مكتمل</p>
+</section>
+
+<section id="adhkar">
+    <h2>الأذكار</h2>
+
+    <textarea id="adhkarText"
+    placeholder="اكتب أو الصق الأذكار هنا"></textarea>
+
+    <button onclick="saveAdhkar()">حفظ الأذكار</button>
+</section>
+
+<section id="teamchat">
+    <h2>Team Chat</h2>
+    <p>مساحة لتبادل الرسائل بين أعضاء الفريق.</p>
+
+    <div id="messages"></div>
+
+    <input id="memberName" placeholder="اسم العضو">
+    <textarea id="messageInput"
+    placeholder="اكتب رسالتك هنا"></textarea>
+
+    <button onclick="sendMessage()">إرسال الرسالة</button>
+</section>
+
+<section id="notes">
+    <h2>ChatGPT Notes</h2>
+
+    <input id="noteTitle" placeholder="عنوان المحادثة">
+
+    <textarea id="noteContent"
+    placeholder="الصق محادثة ChatGPT هنا"></textarea>
+
+    <button onclick="saveNote()">حفظ المحادثة</button>
+
+    <div id="notesList"></div>
+</section>
+
+</main>
+
+<footer>
+    Graduation Robot Project © 2026
+</footer>
+
+<script>
+
+let components = JSON.parse(localStorage.getItem("components")) || [
+    {name:"Motors", done:false},
+    {name:"Wheels", done:false},
+    {name:"Motor Driver", done:false},
+    {name:"Battery", done:false},
+    {name:"Controller", done:false},
+    {name:"Sensors", done:false},
+    {name:"Robot Frame", done:false}
+];
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [
+    {name:"Robot Design", done:false},
+    {name:"Mechanical System", done:false},
+    {name:"Electrical System", done:false}
+];
+
+let messages = JSON.parse(localStorage.getItem("messages")) || [];
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+function saveData() {
+    localStorage.setItem("components", JSON.stringify(components));
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    localStorage.setItem("messages", JSON.stringify(messages));
+    localStorage.setItem("notes", JSON.stringify(notes));
+}
+
+function renderList(data, containerId, type) {
+    let container = document.getElementById(containerId);
+    container.innerHTML = "";
+
+    data.forEach((item, index) => {
+        let div = document.createElement("div");
+        div.className = "item";
+
+        let label = document.createElement("label");
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = item.done;
+
+        checkbox.onchange = () => {
+            item.done = checkbox.checked;
+            saveData();
+            renderAll();
+        };
+
+        let span = document.createElement("span");
+        span.textContent = item.name;
+        if (item.done) span.className = "completed";
+
+        label.append(checkbox, span);
+
+        let btn = document.createElement("button");
+        btn.textContent = "حذف";
+        btn.className = "delete";
+
+        btn.onclick = () => {
+            data.splice(index, 1);
+            saveData();
+            renderAll();
+        };
+
+        div.append(label, btn);
+        container.appendChild(div);
+    });
+}
+
+function addComponent() {
+    let input = document.getElementById("componentInput");
+    if (!input.value.trim()) return;
+
+    components.push({name:input.value.trim(), done:false});
+    input.value = "";
+    saveData();
+    renderAll();
+}
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    if (!input.value.trim()) return;
+
+    tasks.push({name:input.value.trim(), done:false});
+    input.value = "";
+    saveData();
+    renderAll();
+}
+
+function updateProgress() {
+    let done = tasks.filter(t => t.done).length;
+    let percent = tasks.length ?
+        Math.round(done / tasks.length * 100) : 0;
+
+    document.getElementById("progressText").textContent =
+        percent + "% مكتمل";
+}
+
+function saveAdhkar() {
+    localStorage.setItem(
+        "adhkarText",
+        document.getElementById("adhkarText").value
+    );
+    alert("تم حفظ الأذكار");
+}
+
+function sendMessage() {
+    let name = document.getElementById("memberName").value.trim();
+    let message = document.getElementById("messageInput").value.trim();
+
+    if (!name || !message) {
+        alert("اكتب اسمك والرسالة");
+        return;
+    }
+
+    messages.push({name, message});
+    document.getElementById("messageInput").value = "";
+    saveData();
+    renderMessages();
+}
+
+function renderMessages() {
+    let container = document.getElementById("messages");
+    container.innerHTML = "";
+
+    messages.forEach(msg => {
+        let div = document.createElement("div");
+        div.className = "chat-message";
+
+        let strong = document.createElement("strong");
+        strong.textContent = msg.name + ": ";
+
+        let text = document.createElement("span");
+        text.textContent = msg.message;
+
+        div.append(strong, text);
+        container.appendChild(div);
+    });
+}
+
+function saveNote() {
+    let title = document.getElementById("noteTitle").value.trim();
+    let content = document.getElementById("noteContent").value.trim();
+
+    if (!title || !content) return;
+
+    notes.push({title, content});
+
+    document.getElementById("noteTitle").value = "";
+    document.getElementById("noteContent").value = "";
+
+    saveData();
+    renderNotes();
+}
+
+function renderNotes() {
+    let container = document.getElementById("notesList");
+    container.innerHTML = "";
+
+    notes.forEach((note, index) => {
+        let div = document.createElement("div");
+        div.className = "chat-message";
+
+        let title = document.createElement("h3");
+        title.textContent = note.title;
+
+        let content = document.createElement("p");
+        content.textContent = note.content;
+        content.style.whiteSpace = "pre-wrap";
+
+        let btn = document.createElement("button");
+        btn.textContent = "حذف";
+        btn.className = "delete";
+
+        btn.onclick = () => {
+            notes.splice(index, 1);
+            saveData();
+            renderNotes();
+        };
+
+        div.append(title, content, btn);
+        container.appendChild(div);
+    });
+}
+
+function renderAll() {
+    renderList(components, "componentsList", "component");
+    renderList(tasks, "tasksList", "task");
+    updateProgress();
+}
+
+document.getElementById("adhkarText").value =
+    localStorage.getItem("adhkarText") || "";
+
+renderAll();
+renderMessages();
+renderNotes();
+
+</script>
+
+</body>
+</html>
